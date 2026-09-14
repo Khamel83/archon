@@ -1,52 +1,31 @@
-# LLM Overview — archon
-*Updated: 2026-05-10 07:35 UTC | Tier: standard | Auto-updated: daily cron*
+# LLM-OVERVIEW — archon
+> Current compressed briefing. Updated 2026-09-13. Agent behavior is defined in `AGENTS.md`. This derived file is not an independent authority.
 
-## What This Is
-<p align="center"> <img src="./archon-ui-main/public/archon-main-graphic.png" alt="Archon Main Graphic" width="853" height="422">
+## What this repo is
+Archon is an AI coding assistant command center and knowledge/task management system functioning as a Model Context Protocol (MCP) server. It integrates local/Docker python backends (FastAPI, MCP server, AI background agents) with a React/Vite web UI (`archon-ui-main/`), Docusaurus documentation (`docs/`), and secret vault management interfaces.
 
-## Current State
-*Status: 🟢 active from local git history*
+## Machine & Host Ownership
+- **Homelab Service Configuration (`homelab.yaml`):** Id `archon`, owned by `homelab`, runtime unit `archon`. Managed state `standby`.
+- **Search API Routing (`AGENTS.md`):** Dispatches web search to Argus on homelab via `http://100.112.130.100:8270/api/search` or MCP tool `mcp__argus__search_web`.
+- No additional multi-host deployment runtime details are active in local configuration probes.
 
-**Active work:**
-- f8563a8 chore: bootstrap LLM-OVERVIEW files 2026-05-10
-- 2b6b97d 📖 Update README with OOS integration reference
-- 9e2ce52 🧠 Add OOS principles and 'WHY not just HOW' documentation
-- cdd3663 📖 Add simple AI vault access instructions to README
-- 7624e29 📚 Add AI vault access documentation
-- 535fbba ✅ Add vault web interface and security configuration
+## What is actually built
+- **Backend (`python/src`):**
+  - **Server Service (`archon-server`):** FastAPI app with Socket.IO integration, web crawling, task management, progress tracking (`ProgressTracker`), and RAG search services (`RAGService`).
+  - **MCP Service (`archon-mcp`):** Model Context Protocol endpoint exposed on port 8051 for AI client integration.
+  - **Agents Service (`archon-agents`):** Opt-in background agent daemon running on port 8052 (`--profile agents`).
+  - **Data Tier:** Supabase integration requiring `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`. SQL database schemas and migration scripts located under `migration/`.
+- **Frontend (`archon-ui-main/`):** React single-page application built with Vite, Tailwind CSS, and Biome.
+- **Documentation (`docs/`):** Docusaurus-based site serving operational and integration documentation.
+- **Utility / Auxiliaries:** `serve-solution.py` (Caddy/HTTP helper on port 8888), `test_backend.py` (FastAPI bypass health check server on port 8181), and environment checker `check-env.js`.
 
-**Known issues:**
-- No known issue found in recent commit subjects or local TODO/BLOCKERS docs.
-
-**Recent changes (7 days):**
-- `f8563a8 chore: bootstrap LLM-OVERVIEW files 2026-05-10`
-
-## Architecture
-- Stack marker: Docker Compose service
-- Stack marker: Makefile-driven operations
-- Top-level entry: `AGENTS.md`
-- Top-level entry: `AI_VAULT_INSTRUCTIONS.md`
-- Top-level entry: `archon-ui-main/`
-- Top-level entry: `bin/`
-- Top-level entry: `CADDY_INSTRUCTIONS_PUBLIC.md`
-- Top-level entry: `check-env.js`
-- Top-level entry: `CLAUDE.md`
-- Top-level entry: `compositions/`
-
-## Key Commands
-- `docker compose up -d  # start compose service from the relevant service directory`
-- `git status --short`
-- `git log --oneline -5`
-
-## Dependencies
-- **Runs on:** Not declared in local repo evidence.
-- **Calls out to:** See repo docs and config files.
-- **Called by:** Not declared in local repo evidence.
-- **Env vars required:** `ARCHON_AGENTS_PORT`, `ARCHON_DOCS_PORT`, `ARCHON_MCP_PORT`, `ARCHON_SERVER_PORT`, `ARCHON_UI_PORT`, `HOST`, `LOGFIRE_TOKEN`, `LOG_LEVEL`, `PROD`, `SUPABASE_SERVICE_KEY`, `SUPABASE_URL`, `VITE_ALLOWED_HOSTS`, `VITE_SHOW_DEVTOOLS`
-
-## Critical Rules
-- Preserve repo-local instructions in `AGENTS.md`, `CLAUDE.md`, or README when present.
-- Do not infer behavior from the repository name alone; verify against local docs and source.
-
-## Gotchas
-- Generated from local evidence only: git history, top-level structure, README/CLAUDE/AGENTS/docs, and env examples.
+## Canonical entry points
+- **Docker Compose:** `docker-compose.yml` (Main stack: `archon-server`:8181, `archon-mcp`:8051, frontend; opt-in profile `agents` for `archon-agents`:8052).
+- **Makefile Commands:**
+  - `make dev`: Run backend in Docker, frontend locally.
+  - `make dev-docker`: Run full stack in Docker.
+  - `make install`: Install UI (`npm install`) and Python (`uv sync`) dependencies.
+  - `make test` / `make lint`: Execute test suites and linters.
+- **Shell Scripts & Entry Executables:**
+  - `bin/setup-archon.sh`, `bin/dev-gate.sh`, `deploy-archon.sh`.
+  - `test_backend.py`: Standalone mock health backend server.
